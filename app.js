@@ -135,15 +135,16 @@ function saveState() {
   localStorage.setItem('studyDashState', JSON.stringify(state));
   
   // Debounce cloud sync
-  if (state.gistToken && state.gistId) {
-    if (typeof gistSyncTimer !== 'undefined') clearTimeout(gistSyncTimer);
-    window.gistSyncTimer = setTimeout(() => {
-      pushToGist();
-    }, 2000);
-  }
+  if (typeof gistSyncTimer !== 'undefined') clearTimeout(gistSyncTimer);
+  window.gistSyncTimer = setTimeout(() => {
+    pushToGist();
+  }, 1000);
 }
 
 // ─── CLOUD SYNC (GITHUB GIST) ──────────────────────────────────
+let lastSyncedStateString = "";
+let isPushing = false;
+
 function updateSyncStatus(status, type = 'normal') {
   if (!DOM.syncStatus) return;
   const span = DOM.syncStatus.querySelector('span');
@@ -154,17 +155,14 @@ function updateSyncStatus(status, type = 'normal') {
 }
 
 async function fetchFromGist() {
-  if (!state.gistToken || !state.gistId) {
-    updateSyncStatus('Local Only');
-    return;
-  }
+  if (isPushing || !state.gistToken || !state.gistId) return;
   
-  updateSyncStatus('Syncing...', 'syncing');
   try {
     const res = await fetch(`https://api.github.com/gists/${state.gistId}`, {
       headers: {
         'Authorization': `Bearer ${state.gistToken}`,
-        'Accept': 'application/vnd.github.v3+json'
+        'Accept': 'application/vnd.github.v3+json',
+        'Cache-Control': 'no-cache'
       }
     });
     
@@ -173,21 +171,33 @@ async function fetchFromGist() {
     const data = await res.json();
     const content = data.files['studyDashState.json']?.content;
     
-    if (content) {
-      const parsed = JSON.parse(content);
-      // Keep local credentials!
-      const token = state.gistToken;
-      const id = state.gistId;
-      state = { ...state, ...parsed, gistToken: token, gistId: id };
-      localStorage.setItem('studyDashState', JSON.stringify(state));
-      applyStateToDOM();
+    if (content && content !== lastSyncedStateString) {
+      // Avoid overwriting if local state matches remote exactly
+      const cleanState = { ...state };
+      delete cleanState.gistToken;
+      delete cleanState.gistId;
+      const currentStateString = JSON.stringify(cleanState, null, 2);
       
-      if (typeof renderPlan === 'function') renderPlan();
-      if (typeof renderLogs === 'function') renderLogs();
-      
-      updateSyncStatus('Synced', 'synced');
-    } else {
-      throw new Error('File not found in Gist');
+      if (content !== currentStateString) {
+        lastSyncedStateString = content;
+        const parsed = JSON.parse(content);
+        
+        // Keep our local tokens!
+        const savedToken = state.gistToken;
+        const savedId = state.gistId;
+        
+        state = { ...state, ...parsed, gistToken: savedToken, gistId: savedId };
+        
+        // Save silently without triggering another push
+        localStorage.setItem('studyDashState', JSON.stringify(state));
+        
+        applyStateToDOM();
+        if (typeof renderPlan === 'function') renderPlan();
+        if (typeof renderLogs === 'function') renderLogs();
+        updateSyncStatus('Live Sync Active', 'synced');
+      }
+    } else if (content === lastSyncedStateString && !DOM.syncStatus.className.includes('synced')) {
+      updateSyncStatus('Live Sync Active', 'synced');
     }
   } catch (err) {
     console.error("Gist Fetch Error:", err);
@@ -197,14 +207,20 @@ async function fetchFromGist() {
 
 async function pushToGist() {
   if (!state.gistToken || !state.gistId) return;
-  
+
+  isPushing = true;
   updateSyncStatus('Saving...', 'syncing');
   try {
-    // Exclude tokens from being saved remotely
-    const safeState = { ...state };
-    delete safeState.gistToken;
-    delete safeState.gistId;
+    const cleanState = { ...state };
+    delete cleanState.gistToken;
+    delete cleanState.gistId;
+    const stateString = JSON.stringify(cleanState, null, 2);
     
+    if (stateString === lastSyncedStateString) {
+      isPushing = false;
+      return;
+    }
+
     const res = await fetch(`https://api.github.com/gists/${state.gistId}`, {
       method: 'PATCH',
       headers: {
@@ -215,17 +231,20 @@ async function pushToGist() {
       body: JSON.stringify({
         files: {
           'studyDashState.json': {
-            content: JSON.stringify(safeState, null, 2)
+            content: stateString
           }
         }
       })
     });
     
     if (!res.ok) throw new Error('API Error ' + res.status);
-    updateSyncStatus('Synced', 'synced');
+    lastSyncedStateString = stateString;
+    updateSyncStatus('Live Sync Active', 'synced');
   } catch (err) {
     console.error("Gist Push Error:", err);
     updateSyncStatus('Error', 'error');
+  } finally {
+    isPushing = false;
   }
 }
 
@@ -257,9 +276,13 @@ function initCloudSync() {
     });
   }
   
-  // Auto-pull on boot if configured
   if (state.gistToken && state.gistId) {
+    updateSyncStatus('Connecting...', 'syncing');
     fetchFromGist();
+    // Poll every 1 second for live updates across devices
+    setInterval(fetchFromGist, 1000);
+  } else {
+    updateSyncStatus('Local Only');
   }
 }
 
