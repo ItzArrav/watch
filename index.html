@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Study Dashboard — iOS-Style Ambient Display</title>
+  <meta name="description" content="A stunning, full-screen iOS StandBy mode clock with study tools including a stopwatch, notes, and day planner." />
+  <meta name="keywords" content="standby clock, study dashboard, pomodoro, timer, notes, day plan, iOS clock, ambient clock" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;200;300;400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body id="app-body" class="theme-pink">
+
+  <!-- SPLASH / LOADING SCREEN -->
+  <div id="splash-screen" class="splash-screen" aria-hidden="true">
+    <div class="splash-logo">
+      <div class="splash-icon">&#9200;</div>
+      <div class="splash-title">StandBy</div>
+      <div class="splash-sub">Study Dashboard</div>
+    </div>
+    <div class="splash-dots">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <main id="main-app" class="main-app" role="main" aria-label="Study Dashboard Application">
+
+    <!-- MAIN CLOCK DISPLAY -->
+    <div class="clock-container">
+      <div class="face-bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+      </div>
+      <div class="bold-digital-wrapper">
+        <div class="bold-digital-time">
+          <div class="bd-digits-row">
+            <span id="bd-hour" class="bd-digit" aria-label="Hours">12</span>
+          </div>
+          <div class="bd-colon-wrap">
+            <span class="bd-colon" id="bd-colon" aria-hidden="true">:</span>
+          </div>
+          <div class="bd-digits-row">
+            <span id="bd-min" class="bd-digit" aria-label="Minutes">00</span>
+          </div>
+        </div>
+        <div class="bd-meta-row">
+          <span id="bd-ampm" class="bd-ampm">AM</span>
+          <span id="bd-seconds" class="bd-seconds">00</span>
+          <span id="bd-date" class="bd-date">Tuesday, June 24</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STOPWATCH WIDGET (Floating) -->
+    <div id="stopwatch-widget" class="stopwatch-widget" aria-hidden="true">
+      <div class="stopwatch-display" id="stopwatch-display">00:00:00</div>
+      <div class="stopwatch-controls">
+        <button id="btn-sw-start" class="sw-btn sw-start" title="Start/Pause">Start</button>
+        <button id="btn-sw-end" class="sw-btn sw-end" title="End Session & Log">End</button>
+      </div>
+    </div>
+
+    <!-- FLOATING CONTROLS BAR -->
+    <div id="controls-bar" class="controls-bar" role="toolbar" aria-label="Dashboard controls">
+      <button id="btn-notes" class="ctrl-btn" title="Study Notes" aria-label="Toggle Notes">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+          <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+      </button>
+
+      <button id="btn-plan" class="ctrl-btn" title="Day Plan" aria-label="Toggle Day Plan">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 11 12 14 22 4"></polyline>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+      </button>
+
+      <button id="btn-stopwatch" class="ctrl-btn" title="Toggle Stopwatch" aria-label="Toggle Stopwatch">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="14" r="8"></circle>
+          <polyline points="12 10 12 14 15 17"></polyline>
+          <line x1="12" y1="2" x2="12" y2="4"></line>
+          <line x1="9" y1="2" x2="15" y2="2"></line>
+        </svg>
+      </button>
+
+      <div class="ctrl-divider"></div>
+
+      <button id="btn-settings" class="ctrl-btn" title="Settings and Themes" aria-label="Open settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+
+      <button id="btn-format" class="ctrl-btn" title="Toggle 12h/24h" aria-label="Toggle 12 or 24 hour format">
+        <span id="format-label" class="ctrl-label">12H</span>
+      </button>
+
+      <button id="btn-wakelok" class="ctrl-btn" title="Keep Screen Awake" aria-label="Toggle screen wake lock">
+        <svg id="wake-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+
+      <button id="btn-night" class="ctrl-btn" title="Night Mode" aria-label="Toggle night mode">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>
+        </svg>
+      </button>
+
+      <button id="btn-fullscreen" class="ctrl-btn" title="Fullscreen" aria-label="Toggle fullscreen">
+        <svg id="fs-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 3 21 3 21 9"/>
+          <polyline points="9 21 3 21 3 15"/>
+          <line x1="21" y1="3" x2="14" y2="10"/>
+          <line x1="3" y1="21" x2="10" y2="14"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- NOTES PANEL (Left) -->
+    <aside id="notes-panel" class="side-panel left-panel" aria-label="Study Log">
+      <div class="panel-inner">
+        <div class="panel-header">
+          <h2 class="panel-title">Study Log</h2>
+          <button id="btn-notes-close" class="panel-close" aria-label="Close Log">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div id="study-logs-container" class="study-logs-container">
+          <!-- Logs injected via JS -->
+          <div class="empty-logs" id="empty-logs-msg">
+            No study sessions yet. Start the stopwatch to record a session!
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- DAY PLAN PANEL (Right) -->
+    <aside id="plan-panel" class="side-panel right-panel" aria-label="Day Plan">
+      <div class="panel-inner">
+        <div class="panel-header">
+          <h2 class="panel-title">Day Plan</h2>
+          <button id="btn-plan-close" class="panel-close" aria-label="Close Day Plan">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <!-- CALENDAR WIDGET -->
+        <div class="calendar-widget">
+          <div class="calendar-header">
+            <button id="btn-cal-toggle" class="cal-nav-btn" aria-label="Toggle Calendar">
+              <svg id="cal-toggle-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <span id="cal-month-year" class="cal-month-year">June 2026</span>
+            <div class="cal-actions">
+              <button id="btn-cal-today" class="cal-today-btn" aria-label="Go to Today">Today</button>
+              <button id="btn-cal-prev" class="cal-nav-btn" aria-label="Previous">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <button id="btn-cal-next" class="cal-nav-btn" aria-label="Next">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
+          </div>
+          <div class="calendar-grid">
+            <div class="cal-day-names">
+              <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+            </div>
+            <div id="cal-dates" class="cal-dates">
+              <!-- Dates injected via JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="plan-list-header">
+          <h3 id="plan-date-label" class="plan-date-label">Plan for Today</h3>
+        </div>
+
+        <textarea id="plan-textarea" class="plan-textarea" placeholder="Write your plan for this day..."></textarea>
+      </div>
+    </aside>
+
+    <!-- SETTINGS PANEL (Right) -->
+    <aside id="settings-panel" class="side-panel right-panel" aria-label="Settings">
+      <div class="panel-inner">
+        <div class="panel-header">
+          <h2 class="panel-title">Settings</h2>
+          <button id="btn-settings-close" class="panel-close" aria-label="Close settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Theme Colors -->
+        <div class="settings-section">
+          <h3 class="settings-section-title">Color Theme</h3>
+          <div class="theme-swatches" role="radiogroup" aria-label="Color theme selection">
+            <button class="swatch swatch-pink active" data-theme="pink" role="radio" aria-checked="true"></button>
+            <button class="swatch swatch-purple" data-theme="purple" role="radio" aria-checked="false"></button>
+            <button class="swatch swatch-orange" data-theme="orange" role="radio" aria-checked="false"></button>
+            <button class="swatch swatch-blue" data-theme="blue" role="radio" aria-checked="false"></button>
+            <button class="swatch swatch-green" data-theme="green" role="radio" aria-checked="false"></button>
+            <button class="swatch swatch-mono" data-theme="mono" role="radio" aria-checked="false"></button>
+          </div>
+        </div>
+
+        <!-- Cloud Sync (Beta) -->
+        <div class="settings-section">
+          <h3 class="settings-section-title">Cloud Sync (GitHub Gist)</h3>
+          
+          <div class="sync-status" id="sync-status">Status: <span>Local Only</span></div>
+          
+          <div class="input-group">
+            <label for="gist-token" class="input-label">GitHub PAT (gist scope)</label>
+            <input type="password" id="gist-token" class="settings-input" placeholder="ghp_xxxxxxxxxxxx" />
+          </div>
+          
+          <div class="input-group">
+            <label for="gist-id" class="input-label">Secret Gist ID</label>
+            <input type="text" id="gist-id" class="settings-input" placeholder="e.g. 8a3f..." />
+          </div>
+          
+          <div class="sync-actions">
+            <button id="btn-sync-pull" class="sync-btn" title="Download from cloud">↓ Pull</button>
+            <button id="btn-sync-push" class="sync-btn" title="Upload to cloud">↑ Push</button>
+          </div>
+        </div>
+
+        <!-- Display Options -->
+        <div class="settings-section">
+          <h3 class="settings-section-title">Display</h3>
+          <div class="toggle-row">
+            <label for="toggle-seconds" class="toggle-label">Show Seconds</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-seconds" checked />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <label for="toggle-date" class="toggle-label">Show Date</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-date" checked />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Brightness -->
+        <div class="settings-section">
+          <h3 class="settings-section-title">Brightness</h3>
+          <div class="brightness-row">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4"/></svg>
+            <input type="range" id="brightness-slider" min="20" max="100" value="100" class="brightness-slider" />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/>
+              <line x1="4.22" y1="4.22" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.78" y2="19.78"/>
+              <line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.78" y2="4.22"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Night Mode Overlay -->
+    <div id="night-overlay" class="night-overlay" aria-hidden="true"></div>
+
+    <!-- Wake Lock Status Badge -->
+    <div id="wake-badge" class="wake-badge" aria-live="polite" aria-atomic="true"></div>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
